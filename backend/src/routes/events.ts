@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Request, Response, Router } from 'express';
 import { authenticate, requireAdmin } from '../middleware/authenticate';
 import { addEventSeats, bookTickets } from '../services/bookings';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -11,6 +11,15 @@ import {
 } from '../services/events';
 
 export const eventsRouter = Router();
+
+function getEventId(request: Request, response: Response): string | undefined {
+  const { id } = request.params;
+  if (typeof id !== 'string') {
+    response.status(400).json({ error: 'Event id is required' });
+    return undefined;
+  }
+  return id;
+}
 
 eventsRouter.use(authenticate);
 
@@ -30,31 +39,22 @@ eventsRouter.post('/', requireAdmin, asyncHandler(async (request, response) => {
 }));
 
 eventsRouter.put('/:id', requireAdmin, asyncHandler(async (request, response) => {
-  const { id } = request.params;
-  if (typeof id !== 'string') {
-    response.status(400).json({ error: 'Event id is required' });
-    return;
-  }
+  const id = getEventId(request, response);
+  if (!id) return;
   const event = await updateEvent(id, request.body ?? {});
   response.status(200).json(event);
 }));
 
 eventsRouter.delete('/:id', requireAdmin, asyncHandler(async (request, response) => {
-  const { id } = request.params;
-  if (typeof id !== 'string') {
-    response.status(400).json({ error: 'Event id is required' });
-    return;
-  }
+  const id = getEventId(request, response);
+  if (!id) return;
   await deleteEvent(id);
   response.status(204).end();
 }));
 
 eventsRouter.post('/:id/book', asyncHandler(async (request, response) => {
-  const { id } = request.params;
-  if (typeof id !== 'string') {
-    response.status(400).json({ error: 'Event id is required' });
-    return;
-  }
+  const id = getEventId(request, response);
+  if (!id) return;
   if (!request.user) {
     response.status(401).json({ error: 'Authentication required' });
     return;
@@ -65,11 +65,8 @@ eventsRouter.post('/:id/book', asyncHandler(async (request, response) => {
 }));
 
 eventsRouter.post('/:id/add-seats', requireAdmin, asyncHandler(async (request, response) => {
-  const { id } = request.params;
-  if (typeof id !== 'string') {
-    response.status(400).json({ error: 'Event id is required' });
-    return;
-  }
+  const id = getEventId(request, response);
+  if (!id) return;
 
   const event = await addEventSeats(id, request.body?.seats);
   response.status(200).json(event);

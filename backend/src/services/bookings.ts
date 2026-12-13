@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma';
 
 export class BookingServiceError extends Error {
@@ -78,8 +77,4 @@ export async function addEventSeats(eventId: string, seatInput: unknown) {
   }
 
   return event;
-}
-
-export function isBookingServiceError(error: unknown): error is BookingServiceError {
-  return error instanceof BookingServiceError;
 }
