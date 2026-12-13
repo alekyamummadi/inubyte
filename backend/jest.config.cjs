@@ -4,5 +4,6 @@ module.exports = {
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
   clearMocks: true,
-  passWithNoTests: true
+  passWithNoTests: true,
+  setupFiles: ['<rootDir>/tests/setup-env.ts']
 };
