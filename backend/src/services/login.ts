@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { emailPattern } from './registration';
 import { prisma } from '../prisma';
+import { isValidEmail } from '../utils/email';
 
 export class LoginError extends Error {
   constructor(
@@ -23,7 +23,7 @@ export async function loginUser(input: LoginInput) {
     : '';
   const password = typeof input.password === 'string' ? input.password : '';
 
-  if (!emailPattern.test(email)) {
+  if (!isValidEmail(email)) {
     throw new LoginError(400, 'A valid email is required');
   }
 

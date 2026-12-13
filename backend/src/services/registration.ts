@@ -1,8 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma';
-
-export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { isValidEmail } from '../utils/email';
 
 export class RegistrationError extends Error {
   constructor(
@@ -32,7 +31,7 @@ export async function registerUser(input: RegistrationInput) {
     throw new RegistrationError(400, 'Name is required');
   }
 
-  if (!emailPattern.test(email)) {
+  if (!isValidEmail(email)) {
     throw new RegistrationError(400, 'A valid email is required');
   }
 
