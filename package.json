@@ -1,0 +1,13 @@
+{
+  "name": "event-ticket-booking-system",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace backend",
+    "typecheck": "npm run typecheck --workspace backend",
+    "db:generate": "npm run db:generate --workspace backend"
+  }
+}
