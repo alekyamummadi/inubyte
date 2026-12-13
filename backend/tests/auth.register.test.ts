@@ -22,7 +22,7 @@ describe('POST /api/auth/register', () => {
       .send({
         name: 'Ada Lovelace',
         email: 'ada@example.com',
-        password: 'StrongPass123!'
+        password: 'Alekya@13752'
       });
 
     expect(response.status).toBe(201);
@@ -40,7 +40,7 @@ describe('POST /api/auth/register', () => {
     });
 
     expect(storedUser).not.toBeNull();
-    expect(storedUser?.passwordHash).not.toBe('StrongPass123!');
+    expect(storedUser?.passwordHash).not.toBe('Alekya@13752');
   });
 
   it('normalizes the email and rejects duplicate registrations', async () => {
@@ -49,7 +49,7 @@ describe('POST /api/auth/register', () => {
       .send({
         name: 'Grace Hopper',
         email: 'Grace@Example.com',
-        password: 'Compiler123!'
+        password: 'Alekya@13752'
       });
 
     expect(first.status).toBe(201);
@@ -59,7 +59,7 @@ describe('POST /api/auth/register', () => {
       .send({
         name: 'Grace Hopper',
         email: 'grace@example.com',
-        password: 'AnotherPass123!'
+        password: 'Alekya@13752'
       });
 
     expect(duplicate.status).toBe(409);
@@ -71,15 +71,15 @@ describe('POST /api/auth/register', () => {
   it.each([
     {
       name: 'missing name',
-      body: { email: 'missing-name@example.com', password: 'StrongPass123!' }
+      body: { email: 'missing-name@example.com', password: 'Alekya@13752' }
     },
     {
       name: 'blank name',
-      body: { name: '   ', email: 'blank-name@example.com', password: 'StrongPass123!' }
+      body: { name: '   ', email: 'blank-name@example.com', password: 'Alekya@13752' }
     },
     {
       name: 'invalid email',
-      body: { name: 'Invalid Email', email: 'not-an-email', password: 'StrongPass123!' }
+      body: { name: 'Invalid Email', email: 'not-an-email', password: 'Alekya@13752' }
     },
     {
       name: 'missing password',
@@ -103,7 +103,7 @@ describe('POST /api/auth/register', () => {
       .send({
         name: 'Regular User',
         email: 'regular@example.com',
-        password: 'StrongPass123!',
+        password: 'Alekya@13752',
         role: 'ADMIN'
       });
 
