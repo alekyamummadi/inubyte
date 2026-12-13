@@ -1,13 +1,7 @@
 import { prisma } from '../prisma';
+import { HttpError } from '../utils/httpError';
 
-export class BookingServiceError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string
-  ) {
-    super(message);
-  }
-}
+export class BookingServiceError extends HttpError {}
 
 function positiveInteger(value: unknown, field: string): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {

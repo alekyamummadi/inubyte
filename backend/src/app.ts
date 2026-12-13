@@ -2,8 +2,7 @@ import express from 'express';
 import { authRouter } from './routes/auth';
 import { bookingsRouter } from './routes/bookings';
 import { eventsRouter } from './routes/events';
-import { BookingServiceError } from './services/bookings';
-import { EventServiceError } from './services/events';
+import { HttpError } from './utils/httpError';
 
 export const app = express();
 
@@ -18,7 +17,7 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
     return;
   }
 
-  if (error instanceof EventServiceError || error instanceof BookingServiceError) {
+  if (error instanceof HttpError) {
     response.status(error.status).json({ error: error.message });
     return;
   }

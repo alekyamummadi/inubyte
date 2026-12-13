@@ -1,14 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma';
+import { HttpError } from '../utils/httpError';
 
-export class EventServiceError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string
-  ) {
-    super(message);
-  }
-}
+export class EventServiceError extends HttpError {}
 
 interface EventInput {
   eventCode?: unknown;
