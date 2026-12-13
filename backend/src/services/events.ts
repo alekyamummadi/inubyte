@@ -37,13 +37,13 @@ function requiredText(value: unknown, field: string): string {
   return value.trim();
 }
 
-function validDate(value: unknown): Date {
+function validDate(value: unknown, field: string): Date {
   const date = typeof value === 'string' || value instanceof Date
     ? new Date(value)
     : new Date(Number.NaN);
 
   if (Number.isNaN(date.getTime())) {
-    throw new EventServiceError(400, 'A valid dateTime is required');
+    throw new EventServiceError(400, `${field} must be a valid date`);
   }
   return date;
 }
@@ -77,7 +77,7 @@ function eventData(input: EventInput) {
     name: requiredText(input.name, 'name'),
     venue: requiredText(input.venue, 'venue'),
     category: requiredText(input.category, 'category'),
-    dateTime: validDate(input.dateTime),
+    dateTime: validDate(input.dateTime, 'dateTime'),
     ticketPrice: validPrice(input.ticketPrice),
     availableSeats: validSeatCount(input.availableSeats)
   };
@@ -105,7 +105,7 @@ export async function updateEvent(id: string, input: EventInput) {
   if (input.name !== undefined) data.name = requiredText(input.name, 'name');
   if (input.venue !== undefined) data.venue = requiredText(input.venue, 'venue');
   if (input.category !== undefined) data.category = requiredText(input.category, 'category');
-  if (input.dateTime !== undefined) data.dateTime = validDate(input.dateTime);
+  if (input.dateTime !== undefined) data.dateTime = validDate(input.dateTime, 'dateTime');
   if (input.ticketPrice !== undefined) data.ticketPrice = validPrice(input.ticketPrice);
   if (input.availableSeats !== undefined) data.availableSeats = validSeatCount(input.availableSeats);
 
@@ -148,11 +148,7 @@ function optionalText(value: unknown, field: string): string | undefined {
 
 function optionalDate(value: unknown, field: string): Date | undefined {
   if (value === undefined) return undefined;
-  const date = validDate(value);
-  if (date.getTime() <= 0) {
-    throw new EventServiceError(400, `${field} is invalid`);
-  }
-  return date;
+  return validDate(value, field);
 }
 
 function optionalPrice(value: unknown, field: string): number | undefined {

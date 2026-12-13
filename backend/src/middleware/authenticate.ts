@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import jwt, { JwtPayload } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 
 type UserRole = 'USER' | 'ADMIN';
 
@@ -65,8 +65,3 @@ export function requireAdmin(request: Request, response: Response, next: NextFun
 
   next();
 }
-
-export type AuthenticatedTokenPayload = JwtPayload & {
-  sub: string;
-  role: UserRole;
-};
