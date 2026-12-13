@@ -11,6 +11,8 @@
     "test:all": "npm test && npm run test:frontend",
     "typecheck": "npm run typecheck --workspace backend",
     "typecheck:frontend": "npm run typecheck --workspace frontend",
+    "build:backend": "npm run build --workspace backend",
+    "build:frontend": "npm run build --workspace frontend",
     "db:generate": "npm run db:generate --workspace backend"
   }
 }

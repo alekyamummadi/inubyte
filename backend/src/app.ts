@@ -7,6 +7,9 @@ import { HttpError } from './utils/httpError';
 export const app = express();
 
 app.use(express.json());
+app.get('/api/health', (_request, response) => {
+  response.status(200).json({ status: 'ok' });
+});
 app.use('/api/auth', authRouter);
 app.use('/api/events', eventsRouter);
 app.use('/api/bookings', bookingsRouter);
