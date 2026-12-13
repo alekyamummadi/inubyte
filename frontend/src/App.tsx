@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import { ApiError, get, post, put, remove } from './api/client';
 import { AuthProvider, useAuth } from './auth/AuthContext';
+import { BookingDialog } from './components/BookingDialog';
 
 interface EventItem {
   id: string;
@@ -186,24 +187,14 @@ function EventCard({
   event: EventItem;
   onBooked: (eventId: string, tickets: number) => void;
 }) {
-  const [quantity, setQuantity] = useState('1');
   const [bookingOpen, setBookingOpen] = useState(false);
   const [feedback, setFeedback] = useState('');
-  const [error, setError] = useState('');
   const unavailable = event.availableSeats < 1 || new Date(event.dateTime).getTime() <= Date.now();
 
-  async function submitBooking(eventForm: FormEvent<HTMLFormElement>) {
-    eventForm.preventDefault();
-    setError('');
-    const tickets = Number(quantity);
-    try {
-      await post(`/events/${event.id}/book`, { tickets });
-      onBooked(event.id, tickets);
-      setBookingOpen(false);
-      setFeedback('Booking confirmed');
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to book tickets');
-    }
+  function bookingSucceeded(tickets: number) {
+    onBooked(event.id, tickets);
+    setBookingOpen(false);
+    setFeedback('Booking confirmed');
   }
 
   return (
@@ -229,35 +220,13 @@ function EventCard({
           Book tickets
         </button>
         {feedback && <p role="status">{feedback}</p>}
-        {error && <p className="error-message" role="alert">{error}</p>}
       </div>
       {bookingOpen && (
-        <div className="modal-backdrop">
-          <section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby={`booking-${event.id}`}>
-            <h2 id={`booking-${event.id}`}>Book {event.name}</h2>
-            <form onSubmit={submitBooking}>
-              <label>
-                Ticket quantity
-                <input
-                  type="number"
-                  min="1"
-                  max={event.availableSeats}
-                  value={quantity}
-                  onChange={(change) => setQuantity(change.target.value)}
-                  required
-                />
-              </label>
-              <p>Total: ${(Number(event.ticketPrice) * Number(quantity || 0)).toFixed(2)}</p>
-              {error && <p className="error-message" role="alert">{error}</p>}
-              <div className="modal-actions">
-                <button type="button" className="secondary-button" onClick={() => setBookingOpen(false)}>
-                  Close
-                </button>
-                <button type="submit">Confirm booking</button>
-              </div>
-            </form>
-          </section>
-        </div>
+        <BookingDialog
+          event={event}
+          onClose={() => setBookingOpen(false)}
+          onBooked={bookingSucceeded}
+        />
       )}
     </article>
   );
