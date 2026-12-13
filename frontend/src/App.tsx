@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   Link,
   Navigate,
@@ -7,7 +7,7 @@ import {
   useNavigate
 } from 'react-router-dom';
 import { ApiError, get } from './api/client';
-import { AuthProvider, useAuth, UserProfile } from './auth/AuthContext';
+import { AuthProvider, useAuth } from './auth/AuthContext';
 
 interface EventItem {
   id: string;
@@ -214,7 +214,7 @@ function EventsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  async function loadEvents(path = '/events') {
+  const loadEvents = useCallback(async (path = '/events') => {
     setLoading(true);
     setError('');
     try {
@@ -226,11 +226,11 @@ function EventsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     void loadEvents();
-  }, []);
+  }, [loadEvents]);
 
   function updateFilter(field: keyof typeof filters, value: string) {
     setFilters((current) => ({ ...current, [field]: value }));
@@ -357,6 +357,3 @@ export function App() {
   );
 }
 
-export function SessionRouter() {
-  return <App />;
-}

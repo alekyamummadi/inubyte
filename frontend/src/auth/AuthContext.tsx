@@ -1,6 +1,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useMemo,
   useState
@@ -63,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(readStoredUser);
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
 
-  async function login(email: string, password: string) {
+  const login = useCallback(async (email: string, password: string) => {
     const result = await post<{ token: string; user: UserProfile }>('/auth/login', {
       email,
       password
@@ -72,20 +73,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(USER_KEY, JSON.stringify(result.user));
     setToken(result.token);
     setUser(result.user);
-  }
+  }, []);
 
-  async function register(name: string, email: string, password: string) {
+  const register = useCallback(async (name: string, email: string, password: string) => {
     await post<UserProfile>('/auth/register', { name, email, password });
-  }
+  }, []);
 
-  function logout() {
+  const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     setToken(null);
     setUser(null);
-  }
+  }, []);
 
-  const value = useMemo(() => ({ token, user, login, register, logout }), [token, user]);
+  const value = useMemo(
+    () => ({ token, user, login, register, logout }),
+    [token, user, login, register, logout]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
