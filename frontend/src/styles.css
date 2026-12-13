@@ -123,6 +123,18 @@ button:disabled { cursor: wait; opacity: .65; }
 .event-meta { display: flex; justify-content: space-between; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #edf0ed; font-size: .85rem; font-weight: 750; }
 .event-meta span:last-child { color: #758079; font-weight: 500; }
 .empty-state { padding: 3rem 1rem; border: 1px dashed #cfd9d1; border-radius: 1rem; color: #758079; text-align: center; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: #10251c88; }
+.booking-modal { width: min(100%, 28rem); padding: 1.5rem; border-radius: 1rem; background: #fff; box-shadow: 0 25px 80px #10251c44; }
+.booking-modal h2 { margin-top: 0; }
+.modal-actions { display: flex; justify-content: flex-end; gap: .75rem; }
+.admin-form-section, .admin-event-list { margin-top: 2rem; }
+.admin-event-row { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 1rem; align-items: center; margin: .75rem 0; padding: 1rem; border: 1px solid #e4e9e5; border-radius: .9rem; background: #fff; }
+.admin-event-row h3 { margin: 0; }
+.admin-event-row p { color: #6a756e; font-size: .85rem; }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+.admin-actions label { min-width: 150px; flex: 1; }
+.admin-actions input { min-height: 2.4rem; }
+.danger-button { background: #a43b33; }
 
 @media (max-width: 680px) {
   .topbar { flex-wrap: wrap; }
@@ -130,4 +142,5 @@ button:disabled { cursor: wait; opacity: .65; }
   .account { margin-left: auto; }
   .hero { padding-top: 3rem; padding-bottom: 3rem; }
   .auth-card { padding: 1.5rem; }
+  .admin-event-row { grid-template-columns: 1fr; }
 }
