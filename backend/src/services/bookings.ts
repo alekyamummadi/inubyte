@@ -78,3 +78,56 @@ export async function addEventSeats(eventId: string, seatInput: unknown) {
 
   return event;
 }
+
+export async function listUserBookings(userId: string) {
+  return prisma.booking.findMany({
+    where: { userId },
+    include: { event: true },
+    orderBy: { bookedAt: 'desc' }
+  });
+}
+
+export async function cancelBooking(userId: string, bookingId: string) {
+  return prisma.$transaction(async (transaction) => {
+    const booking = await transaction.booking.findUnique({
+      where: { id: bookingId },
+      include: { event: true }
+    });
+
+    if (!booking) {
+      throw new BookingServiceError(404, 'Booking not found');
+    }
+    if (booking.userId !== userId) {
+      throw new BookingServiceError(403, 'Only the booking owner can cancel it');
+    }
+    if (booking.status !== 'confirmed') {
+      throw new BookingServiceError(400, 'Booking has already been cancelled');
+    }
+    if (booking.event.dateTime <= new Date()) {
+      throw new BookingServiceError(400, 'Past events cannot be cancelled');
+    }
+
+    const cancelled = await transaction.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: 'confirmed'
+      },
+      data: { status: 'cancelled' }
+    });
+
+    if (cancelled.count === 0) {
+      throw new BookingServiceError(400, 'Booking has already been cancelled');
+    }
+
+    await transaction.event.update({
+      where: { id: booking.eventId },
+      data: { availableSeats: { increment: booking.ticketsCount } }
+    });
+
+    return transaction.booking.findUniqueOrThrow({
+      where: { id: bookingId },
+      include: { event: true }
+    });
+  });
+}
